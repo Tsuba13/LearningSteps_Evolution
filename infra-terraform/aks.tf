@@ -34,13 +34,14 @@ resource "azurerm_kubernetes_cluster" "K8sCluster" {
 
   default_node_pool {
     name           = "aksnode"
-    node_count     = 2
-    vm_size        = "Standard_D4s_v6"
+    node_count     = 3
+    vm_size        = "Standard_D2s_v6"
     vnet_subnet_id = azurerm_subnet.AKSSubnet.id
+    temporary_name_for_rotation = "aksnode2"
 
     upgrade_settings {
       drain_timeout_in_minutes      = 0
-      max_surge                     = "10%"
+      max_surge                     = 2
       node_soak_duration_in_minutes = 0
     }
   }
@@ -50,6 +51,7 @@ resource "azurerm_kubernetes_cluster" "K8sCluster" {
   }
 
   network_profile {
+    network_policy      = "azure"
     network_plugin      = "azure"
     network_plugin_mode = "overlay"
 
@@ -58,8 +60,13 @@ resource "azurerm_kubernetes_cluster" "K8sCluster" {
     dns_service_ip = "10.96.0.10"
   }
 
-  oidc_issuer_enabled       = true
-  workload_identity_enabled = true
+  api_server_access_profile {
+    authorized_ip_ranges = ["92.209.201.12/32"]
+  }
+
+  oidc_issuer_enabled               = true
+  workload_identity_enabled         = true
+  role_based_access_control_enabled = true
 
   lifecycle {
     ignore_changes = [
