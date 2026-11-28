@@ -16,9 +16,22 @@ spec:
     spec:
       serviceAccountName: learningsteps-api
       automountServiceAccountToken: false
+      serviceAccountName: learningsteps-api
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: api
           image: lsevo1348acr.azurecr.io/learningsteps:PUBLISHED_SHA
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - name: http
               containerPort: 8000
