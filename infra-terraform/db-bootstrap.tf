@@ -28,8 +28,8 @@ resource "kubernetes_job_v1" "DBBootstrap" {
         }
       }
       spec {
-        service_account_name = kubernetes_service_account_v1.DB-Bootstrap.metadata[0].name
-        restart_policy       = "Never"
+        service_account_name            = kubernetes_service_account_v1.DB-Bootstrap.metadata[0].name
+        restart_policy                  = "Never"
         automount_service_account_token = false
         container {
           name    = "bootstrap"

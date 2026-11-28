@@ -74,21 +74,3 @@ jobs:
         run: |
           docker push ${{ vars.ACR_NAME }}.azurecr.io/learningsteps:${{ github.sha }}
           echo "Success! Image pushed to Azure."
-
-  deploy:
-    needs: build-scan-push
-    runs-on: [self-hosted, linux]
-    env:
-      ACR_NAME: ${{ vars.ACR_NAME }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Deploy the published image to AKS
-        shell: bash
-        run: |
-          kubectl set image --local -f k8s-manifests/deployment.yaml \
-            "api=${ACR_NAME}.azurecr.io/learningsteps:${GITHUB_SHA}" -o yaml |
-            kubectl apply -f -
-
-          kubectl -n learningsteps rollout status \
-            deployment/learningsteps-api --timeout=120s

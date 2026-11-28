@@ -1,0 +1,26 @@
+resource "azurerm_kubernetes_cluster_extension" "Flux" {
+  name           = "Flux"
+  cluster_id     = azurerm_kubernetes_cluster.K8sCluster.id
+  extension_type = "microsoft.flux"
+}
+
+resource "azurerm_kubernetes_flux_configuration" "LearningSteps" {
+  name       = "learningsteps"
+  cluster_id = azurerm_kubernetes_cluster.K8sCluster.id
+  namespace  = "learningsteps"
+  scope      = "namespace"
+
+  git_repository {
+    url             = "https://github.com/Tsuba13/LearningSteps_Evolution.git"
+    reference_type  = "branch"
+    reference_value = "deploy"
+  }
+
+  kustomizations {
+    name                       = "api"
+    path                       = "./k8s-manifests"
+    garbage_collection_enabled = false
+  }
+
+  depends_on = [azurerm_kubernetes_cluster_extension.Flux]
+}
