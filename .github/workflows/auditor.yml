@@ -75,7 +75,7 @@ jobs:
           docker push ${{ vars.ACR_NAME }}.azurecr.io/learningsteps:${{ github.sha }}
           echo "Success! Image pushed to Azure."
 
-deploy:
+  deploy:
     needs: build-scan-push
     runs-on: [self-hosted, linux]
     env:
