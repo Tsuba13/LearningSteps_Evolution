@@ -74,3 +74,46 @@ jobs:
         run: |
           docker push ${{ vars.ACR_NAME }}.azurecr.io/learningsteps:${{ github.sha }}
           echo "Success! Image pushed to Azure."
+
+  deploy:
+    needs: build-scan-push
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    concurrency:
+      group: learningsteps-deploy
+      queue: max
+    env:
+      ACR_NAME: ${{ vars.ACR_NAME }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: deploy
+          fetch-depth: 0
+
+      - name: Update the image Flux watches
+        shell: bash
+        run: |
+          manifest=k8s-manifests/deployment.yaml
+          image_repo="${ACR_NAME}.azurecr.io/learningsteps"
+          current_image=$(awk '$1 == "image:" { print $2 }' "$manifest")
+          current_sha="${current_image##*:}"
+
+          if [[ ! "$current_sha" =~ ^[0-9a-f]{40}$ || "$current_image" != "${image_repo}:${current_sha}" ]]; then
+            echo "Expected one API image pinned to a commit SHA in $manifest"
+            exit 1
+          fi
+
+          if git merge-base --is-ancestor "$GITHUB_SHA" "$current_sha"; then
+            echo "This image or a newer one is already on deploy."
+            exit 0
+          fi
+
+          sed -i -E "s|^([[:space:]]*image:[[:space:]]+).*|\1${image_repo}:${GITHUB_SHA}|" "$manifest"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$manifest"
+          git commit -m "Deploy image ${GITHUB_SHA}"
+          git push origin HEAD:deploy
