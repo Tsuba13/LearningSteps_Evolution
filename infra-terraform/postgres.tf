@@ -50,3 +50,8 @@ resource "azurerm_postgresql_flexible_server_active_directory_administrator" "Po
   principal_name = azurerm_user_assigned_identity.PostgresAdminManagedIdentity.name
   object_id      = azurerm_user_assigned_identity.PostgresAdminManagedIdentity.principal_id
 }
+
+resource "azurerm_postgresql_flexible_server_database" "LearningStepsDB" {
+  name      = "learningsteps"
+  server_id = azurerm_postgresql_flexible_server.PostgresServer.id
+}

@@ -18,3 +18,12 @@ resource "azurerm_federated_identity_credential" "AppFederation" {
   subject  = "system:serviceaccount:learningsteps:learningsteps-api"
   audience = ["api://AzureADTokenExchange"]
 }
+
+resource "azurerm_federated_identity_credential" "BootstrapFederation" {
+  name                      = "LSE-BootstrapFederation"
+  user_assigned_identity_id = azurerm_user_assigned_identity.PostgresAdminManagedIdentity.id
+
+  issuer   = azurerm_kubernetes_cluster.K8sCluster.oidc_issuer_url
+  subject  = "system:serviceaccount:learningsteps:db-bootstrap"
+  audience = ["api://AzureADTokenExchange"]
+}

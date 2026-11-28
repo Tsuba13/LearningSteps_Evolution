@@ -10,9 +10,18 @@ terraform {
       source  = "Azure/azapi"
       version = "~> 2.0"
     }
+
+    kubernetes = {
+      source = "hashicorp/kubernetes"
+    }
   }
 }
 
 provider "azurerm" {
   features {}
+}
+
+provider "kubernetes" {
+  config_path    = pathexpand("~/.kube/config")
+  config_context = "KubernetesCluster"
 }

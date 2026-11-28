@@ -1,8 +1,10 @@
 import json
 import os
+import ssl
 import uuid
 from datetime import UTC, datetime
 from typing import Any
+from azure.identity.aio import WorkloadIdentityCredential
 
 import asyncpg
 from dotenv import load_dotenv
@@ -23,11 +25,39 @@ class PostgresDB(DatabaseInterface):
         raise TypeError(f"Type {type(obj)} not serializable")
         
     async def __aenter__(self):
-        self.pool = await asyncpg.create_pool(DATABASE_URL)
+        self.credential = None
+
+        if os.getenv("DATABASE_AUTH") != "workload_identity":
+            self.pool = await asyncpg.create_pool(DATABASE_URL)
+            return self
+
+        tls = ssl.create_default_context()
+        self.credential = WorkloadIdentityCredential()
+
+        async def connect(*args, **kwargs):
+            token = await self.credential.get_token(
+                "https://ossrdbms-aad.database.windows.net/.default"
+            )
+            return await asyncpg.connect(*args, password=token.token, **kwargs)
+
+        try:
+            self.pool = await asyncpg.create_pool(
+                DATABASE_URL,
+                connect=connect,
+                ssl=tls,
+            )
+        except BaseException:
+            await self.credential.close()
+            raise
+
         return self
 
     async def __aexit__(self, exc_type, exc_value, traceback):
-        await self.pool.close()
+        try:
+            await self.pool.close()
+        finally:
+            if self.credential is not None:
+                await self.credential.close()
 
     async def create_entry(self, entry_data: dict[str, Any]) -> dict[str, Any]:
         async with self.pool.acquire() as conn:

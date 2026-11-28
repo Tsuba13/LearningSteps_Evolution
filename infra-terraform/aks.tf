@@ -33,10 +33,10 @@ resource "azurerm_kubernetes_cluster" "K8sCluster" {
   }
 
   default_node_pool {
-    name           = "aksnode"
-    node_count     = 3
-    vm_size        = "Standard_D2s_v6"
-    vnet_subnet_id = azurerm_subnet.AKSSubnet.id
+    name                        = "aksnode"
+    node_count                  = 3
+    vm_size                     = "Standard_D2s_v6"
+    vnet_subnet_id              = azurerm_subnet.AKSSubnet.id
     temporary_name_for_rotation = "aksnode2"
 
     upgrade_settings {
@@ -61,7 +61,7 @@ resource "azurerm_kubernetes_cluster" "K8sCluster" {
   }
 
   api_server_access_profile {
-    authorized_ip_ranges = ["92.209.201.12/32"]
+    authorized_ip_ranges = ["92.208.145.74/32"]
   }
 
   oidc_issuer_enabled               = true
