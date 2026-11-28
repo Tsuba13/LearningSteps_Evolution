@@ -4,9 +4,9 @@ import ssl
 import uuid
 from datetime import UTC, datetime
 from typing import Any
-from azure.identity.aio import WorkloadIdentityCredential
 
 import asyncpg
+from azure.identity.aio import WorkloadIdentityCredential
 from dotenv import load_dotenv
 from repositories.interface_repository import DatabaseInterface
 
