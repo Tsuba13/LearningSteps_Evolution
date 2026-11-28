@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: learningsteps-api
+  namespace: learningsteps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: learningsteps-api
+  template:
+    metadata:
+      labels:
+        app: learningsteps-api
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: learningsteps-api
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: lsevo1348acr.azurecr.io/learningsteps:PUBLISHED_SHA
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATABASE_AUTH
+              value: "workload_identity"
+            - name: DATABASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: learningsteps-api-config
+                  key: DATABASE_URL
