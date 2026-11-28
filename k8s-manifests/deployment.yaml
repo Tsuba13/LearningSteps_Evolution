@@ -16,8 +16,6 @@ spec:
     spec:
       serviceAccountName: learningsteps-api
       automountServiceAccountToken: false
-      serviceAccountName: learningsteps-api
-      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
