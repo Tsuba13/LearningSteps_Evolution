@@ -1,12 +1,12 @@
 import logging
+from time import perf_counter
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
-from fastapi.responses import Response
-from prometheus_client import Counter, CONTENT_TYPE_LATEST, generate_latest, Histogram
+from fastapi.responses import RedirectResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+
 from routers.journal_router import router as journal_router
-from time import perf_counter
 
 load_dotenv()
 
