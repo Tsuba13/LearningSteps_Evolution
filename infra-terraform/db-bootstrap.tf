@@ -1,8 +1,3 @@
-variable "bootstrap_image_tag" {
-  description = "Existing commit SHA tag of the learningsteps image containing asyncpg and azure-identity"
-  type        = string
-}
-
 resource "kubernetes_config_map_v1" "DBBootstrap" {
   metadata {
     name      = "learningsteps-db-bootstrap"

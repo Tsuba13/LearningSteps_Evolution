@@ -7,7 +7,7 @@ resource "azurerm_kubernetes_cluster_extension" "Flux" {
 resource "azurerm_kubernetes_flux_configuration" "LearningSteps" {
   name       = "learningsteps"
   cluster_id = azurerm_kubernetes_cluster.K8sCluster.id
-  namespace  = "learningsteps"
+  namespace  = kubernetes_namespace_v1.LearningSteps.metadata[0].name
   scope      = "namespace"
 
   git_repository {
