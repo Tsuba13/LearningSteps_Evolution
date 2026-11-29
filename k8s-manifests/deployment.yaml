@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: lsevo1348acr.azurecr.io/learningsteps:89febc475f455bdd70cdbc107ad7b1a3bec10918
+          image: lsevo1348acr.azurecr.io/learningsteps:103485cf271b80a844c778f845764bcfb7ef64fb
           securityContext:
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
