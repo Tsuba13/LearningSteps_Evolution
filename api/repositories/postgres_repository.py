@@ -8,7 +8,6 @@ from typing import Any
 import asyncpg
 from azure.identity.aio import WorkloadIdentityCredential
 from dotenv import load_dotenv
-
 from repositories.interface_repository import DatabaseInterface
 
 load_dotenv()

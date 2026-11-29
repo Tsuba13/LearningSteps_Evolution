@@ -2,7 +2,6 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-
 from models.entry import Entry, EntryCreate
 from repositories.postgres_repository import PostgresDB
 from services.entry_service import EntryService
