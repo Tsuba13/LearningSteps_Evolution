@@ -24,3 +24,24 @@ resource "azurerm_kubernetes_flux_configuration" "LearningSteps" {
 
   depends_on = [azurerm_kubernetes_cluster_extension.Flux]
 }
+
+resource "azurerm_kubernetes_flux_configuration" "Monitoring" {
+  name       = "monitoring"
+  cluster_id = azurerm_kubernetes_cluster.K8sCluster.id
+  namespace  = "monitoring"
+  scope      = "cluster"
+
+  git_repository {
+    url             = "https://github.com/Tsuba13/LearningSteps_Evolution.git"
+    reference_type  = "branch"
+    reference_value = "deploy"
+  }
+
+  kustomizations {
+    name                       = "stack"
+    path                       = "./monitoring-manifests"
+    garbage_collection_enabled = false
+  }
+
+  depends_on = [azurerm_kubernetes_cluster_extension.Flux]
+}
