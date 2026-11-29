@@ -21,3 +21,22 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
+  values:
+    extraManifests:
+      - apiVersion: monitoring.coreos.com/v1
+        kind: PodMonitor
+        metadata:
+          name: learningsteps-api
+          namespace: monitoring
+          labels:
+            release: '{{ .Release.Name }}'
+        spec:
+          namespaceSelector:
+            matchNames:
+              - learningsteps
+          selector:
+            matchLabels:
+              app: learningsteps-api
+          podMetricsEndpoints:
+            - port: http
+              path: /metrics
