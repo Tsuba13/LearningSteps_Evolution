@@ -96,3 +96,19 @@ resource "azurerm_role_assignment" "AKSImagePull" {
     )
   EOT
 }
+
+resource "kubernetes_config_map_v1" "LearningStepsAPIConfig" {
+  metadata {
+    name      = "learningsteps-api-config"
+    namespace = kubernetes_namespace_v1.LearningSteps.metadata[0].name
+  }
+
+  data = {
+    DATABASE_URL = format(
+      "postgresql://%s@%s:5432/%s",
+      azurerm_user_assigned_identity.AppManagedIdentity.name,
+      azurerm_postgresql_flexible_server.PostgresServer.fqdn,
+      azurerm_postgresql_flexible_server_database.LearningStepsDB.name,
+    )
+  }
+}
